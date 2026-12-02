@@ -7,6 +7,7 @@ import { UserRepository } from "../repositories/user.repository.js";
 import { assertNonEmpty, ValidationError } from "../utils/validation.js";
 import { TokenService } from "./token.service.js";
 import { logger } from "../lib/logger.js";
+import { toPublicUser } from "../dto/user.dto.js";
 
 class EmailAlreadyRegisteredError extends Error {}
 class WeakPasswordError extends Error {}
@@ -18,17 +19,6 @@ class InvalidCredentialsError extends Error {}
 
 const BCRYPT_COST_FACTOR = 10; // see Lecture 15 for the security tradeoff this number encodes
 const MIN_PASSWORD_LENGTH = 8;
-
-// Only these fields are sent back to the client. The password hash stays on
-// the server, and so does anything added to User later unless it's listed here.
-function toPublicUser(user) {
-  return {
-    id: user.id,
-    email: user.email,
-    displayName: user.displayName,
-    createdAt: user.createdAt,
-  };
-}
 
 export const AuthService = {
   async register({ email, displayName, password }) {
@@ -58,6 +48,8 @@ export const AuthService = {
     }
 
     const tokens = TokenService.issueTokens(user);
+    // Lecture 22: return only the public fields (Lecture 16's DTO), never
+    // the email address, the password hash or any other database column.
     return { user: toPublicUser(user), ...tokens };
   },
 
