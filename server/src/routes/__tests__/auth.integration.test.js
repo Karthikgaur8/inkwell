@@ -31,12 +31,11 @@ test("a newly registered user can log in with the same password (US-01 + US-02)"
     .post("/api/auth/login")
     .send({ email: "bob@example.com", password: "correcthorse" });
 
-  // Assert: the same user comes back, with a token that really belongs to them
-  // and without the password hash (D-002)
+  // Assert: the same user comes back, with a token that really belongs to them,
+  // carrying only public fields: no password hash (D-002) and, since
+  // Lecture 22, no email address either.
   expect(loginRes.status).toBe(200);
-  expect(loginRes.body.user.id).toBe(registeredId);
-  expect(loginRes.body.user.email).toBe("bob@example.com");
-  expect(loginRes.body.user.passwordHash).toBeUndefined();
+  expect(loginRes.body.user).toEqual({ id: registeredId, displayName: "Bob" });
   expect(TokenService.verifyAccessToken(loginRes.body.accessToken).sub).toBe(registeredId);
 
   // Assert: login really checks the stored hash, a wrong password is refused
